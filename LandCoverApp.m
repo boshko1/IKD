@@ -9,7 +9,7 @@ function LandCoverApp()
 %   (%) от изображението заема всеки клъстер (вода, растителност, град...).
 %
 %   Стартиране:  >> LandCoverApp
-%   Изисква: Statistics and Machine Learning Toolbox (kmeans, silhouette)
+%   Изисква: Statistics and Machine Learning Toolbox (kmeans, pdist2)
 %            и Image Processing Toolbox (rgb2lab, lab2rgb).
 
     % --- Данни, общи за всички функции в приложението ---
@@ -102,24 +102,18 @@ function LandCoverApp()
         info.Value = sprintf('WCSS: %.1f', sum(sumd));
     end
 
-    % --- 3. Метод на лакътя: WCSS и силует за k = 1..8 ---
+    % --- 3. Метод на лакътя: WCSS за k = 1..8 ---
     function elbow()
         rng(42);
         Xs = X(randperm(size(X, 1), min(5000, size(X, 1))), :);   % случайна извадка
-        m  = min(2000, size(Xs, 1));    % силуетът е бавен (n^2) -> още по-малка извадка
-        W = zeros(1, 8);  S = nan(1, 8);
+        W = zeros(1, 8);
         for k = 1:8
-            [id, ~, sd] = kmeans(Xs, k, 'Replicates', 3, 'MaxIter', 300);
+            [~, ~, sd] = kmeans(Xs, k, 'Replicates', 3, 'MaxIter', 300);
             W(k) = sum(sd);
-            if k > 1
-                S(k) = mean(silhouette(Xs(1:m, :), id(1:m), 'Euclidean'));
-            end
         end
         figure('Name', 'Метод на лакътя');
-        subplot(1, 2, 1);  plot(1:8, W, '-o');  grid on;
+        plot(1:8, W, '-o');  grid on;
         xlabel('k');  ylabel('WCSS');  title('Метод на лакътя');
-        subplot(1, 2, 2);  plot(2:8, S(2:8), '-o');  grid on;
-        xlabel('k');  ylabel('Среден силует');  title('Силуетен коефициент');
     end
 
     % --- Графика с дяловете (в цвета на всеки клъстер) ---
